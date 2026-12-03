@@ -185,7 +185,3 @@ Just remember, many of these works were by edgy or nerd kids and young adults of
 This project is licensed under the [MIT License](LICENSE).
 
 Test artwork files located in `testdata/` remain the copyright of their respective authors and are included strictly for automated regression testing and format conformance. See [testdata/README.md](testdata/README.md) for full attributions.
-
-```
-
-```
