@@ -7,7 +7,7 @@ ANSImate converts continuous ANSI streams (ANSImations) found in the PC BBS and 
 #### Features
 
 - Pure Go with no external binary dependencies.
-- DOS VGA/CGA rendering using an authentic IBM PC BIOS ROM fonts.
+- DOS VGA/CGA rendering using authentic IBM PC BIOS ROM fonts.
 - Emulates BBS streaming transmission rates and frame ticks.
 - Lossless animated WebP output.
 - Heuristic and SAUCE detection to distinguish dynamic animations from regular ANSI artworks.
@@ -50,7 +50,7 @@ A small, standalone program is provided for converting files without the need fo
 ```bash
 # Or, build the binary
 cd ansimate
-go build .
+go build ./cmd/ansimate
 
 # Convert an ANSImation to WebP
 ./ansimate animation.ans
@@ -176,11 +176,11 @@ the original IBM CP-437. And only two font choices.
 #### Art
 
 - There is a large collection of easy to navigate art on [Defacto2](https://defacto2.net/files/animation), ordered by year.
-- [16colo.rs](https://16colo.rs/tags/content/ansimation) has hundreds of art tagged as ansimation.
+- [16colo.rs](https://16colo.rs/tags/content/ansimation) has hundreds of artworks tagged as ansimation.
 
-Just remember, many of these works were by edgy or nerd kids and young adults of the 1980-90s. Who were first online and using computers long before it was mainstream. So plenty of drawings lean heavily into pop cartoons, comic characters, and teen boy humour.
+Just remember, many of these works were by edgy or nerd kids and young adults of the 1980s-90s, who were first online and using computers long before it was mainstream. So plenty of drawings lean heavily into pop cartoons, comic characters, and teen boy humour.
 
-### License
+#### License
 
 This project is licensed under the [MIT License](LICENSE).
 
