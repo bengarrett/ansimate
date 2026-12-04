@@ -1,6 +1,6 @@
 # Test Fixtures Attribution & Copyright Notice
 
-The `.ANS` files located in this `testdata/` directory are ANSI animations included for software regression testing, and verification. They are used without permission.
+The `.ANS` files located in this `testdata/` directory are ANSI animations included for software regression testing, and verification. They are used without permission and the authors do not endorse ANSImate.
 
 These files are **NOT** covered by the repository MIT License. Copyright remain with their original authors:
 

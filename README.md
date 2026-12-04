@@ -171,14 +171,14 @@ the original IBM CP-437. And only two font choices.
 #### Similar Projects
 
 - [AnsiLove/C](https://www.ansilove.org/) is the classic, long standing tool for converting ANSI to PNG images.
-- [AnsiLove.js](https://ansilove.github.io/ansilove.js/) is a JS port by the same team and with ANSImation support! But requires programming to use. You can try it out at [ansitube](https://ansilove.github.io/ansilove.js/ansitube/). Both tools also have far more options for customizations with fonts, CodePages, and languages.
+- [AnsiLove.js](https://ansilove.github.io/ansilove.js/) is a JS port by the same team and with ANSImation support! But requires some programming to use. You can try it out at [ansitube](https://ansilove.github.io/ansilove.js/ansitube/). Both tools also have far more options for customizations with fonts, Code Pages, and languages.
 
 #### Art
 
-- There is a large collection of easy to navigate art on [Defacto2](https://defacto2.net/files/ansi), ordered by year.
+- There is a large collection of easy to navigate art on [Defacto2](https://defacto2.net/files/animation), ordered by year.
 - [16colo.rs](https://16colo.rs/tags/content/ansimation) has hundreds of art tagged as ansimation.
 
-Just remember, many of these works were by edgy or nerd kids and young adults of the 1980-90s, online using computers, long before it was mainstream. So plenty of drawings lean heavily into cartoons, comic book characters, and teen boy humour.
+Just remember, many of these works were by edgy or nerd kids and young adults of the 1980-90s. Who were first online and using computers long before it was mainstream. So plenty of drawings lean heavily into pop cartoons, comic characters, and teen boy humour.
 
 ### License
 

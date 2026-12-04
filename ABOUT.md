@@ -1,10 +1,6 @@
 ANSImate was mostly prompted and then manually cleaned up and refactored by myself in November 2026, using a combination of Gemini 4 Argon, Gemini 3.8 Flash and neovim. The models used a number of resources and references created by humans and these are listed here.
 
-## ANSImate references, specifications and citations
-
-This document details the historical specifications, technical standards, external software libraries, and reference tools consulted during the design and implementation of `ansimate`.
-
----
+## ANSImate references and citations
 
 - **IBM PC BIOS ROM Fonts**
   - Extracted directly from **SeaVGABIOS**"

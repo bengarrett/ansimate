@@ -73,12 +73,6 @@ tasks:
     dir: web
     cmds:
       - cmd: pnpm up --interactive --latest
-  serve:
-    desc: 'Run a local HTTP server for web/.'
-    cmds:
-      - cmd: GOOS=js GOARCH=wasm go build -v -trimpath -ldflags="-s -w -X main.version={{.VER}}" -o web/ansimate-web.wasm ./cmd/ansimate-web
-      - cmd: cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/
-      - cmd: go run web/serve.go
   test:
     desc: 'Run the test suite.'
     cmds:
@@ -91,3 +85,9 @@ tasks:
     desc: 'Run the test suite with coverage output to the browser.'
     cmds:
       - go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out
+  web:
+    desc: 'Run a local HTTP server for web/.'
+    cmds:
+      - cmd: GOOS=js GOARCH=wasm go build -v -trimpath -ldflags="-s -w -X main.version={{.VER}}" -o web/ansimate-web.wasm ./cmd/ansimate-web
+      - cmd: cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/
+      - cmd: go run web/serve.go
