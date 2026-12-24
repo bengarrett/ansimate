@@ -27,7 +27,8 @@ const (
 var (
 	errNoInput        = errors.New("no input file specified")
 	errOutput         = errors.New("output file already exists")
-	errUnknownPalette = errors.New("unknown palette (valid: vga, mono, amber, green)")
+	errUnknownPalette = errors.New("unknown palette (valid: vga, amiga, mono, amber, green)")
+	errFontConflict   = errors.New("cannot use -cga and -amiga together")
 )
 
 //nolint:gochecknoglobals
@@ -45,6 +46,7 @@ type flags struct {
 	maximum  time.Duration
 	lossy    bool
 	cga      bool
+	amiga    bool
 	quiet    bool
 	noOW     bool
 	check    bool
@@ -194,9 +196,9 @@ func setupFlags(fs *flag.FlagSet, fl *flags) {
 	fs.StringVar(&fl.output, "output", "",
 		"Destination WebP filename (defaults to <input>.webp)")
 	fs.StringVar(&fl.palette, "p", "vga",
-		"Color palette: vga, mono, amber, green")
+		"Color palette: vga, amiga, mono, amber, green")
 	fs.StringVar(&fl.palette, "palette", "vga",
-		"Color palette: vga, mono, amber, green")
+		"Color palette: vga, amiga, mono, amber, green")
 	fs.BoolVar(&fl.noOW, "n", false,
 		"No overwriting existing outputs")
 	fs.BoolVar(&fl.noOW, "no-overwrite", false,
@@ -213,6 +215,8 @@ func setupFlags(fs *flag.FlagSet, fl *flags) {
 		"Enable lossy WebP compression (not recommended)")
 	fs.BoolVar(&fl.cga, "cga", false,
 		"Use 8x8 IBM CGA font instead of 8x16 VGA font")
+	fs.BoolVar(&fl.amiga, "amiga", false,
+		"Use Amiga Topaz 8x8 font (cannot be combined with -cga)")
 	fs.BoolVar(&fl.check, "c", false,
 		"Only detect if file is an ANSImation without converting")
 	fs.BoolVar(&fl.check, "check", false,
@@ -361,10 +365,16 @@ func reportDetection(w io.Writer, f *os.File, input string) error {
 }
 
 func buildConfig(fl *flags) (*ansimate.Config, error) {
+	if fl.cga && fl.amiga {
+		return nil, errFontConflict
+	}
+
 	var pal [16]color.NRGBA
 	switch strings.ToLower(fl.palette) {
 	case "", "vga":
 		pal = ansimate.PaletteVGA
+	case "amiga":
+		pal = ansimate.PaletteAmiga
 	case "mono":
 		pal = ansimate.PaletteMono
 	case "amber":
@@ -382,6 +392,7 @@ func buildConfig(fl *flags) (*ansimate.Config, error) {
 		EndDelay:    fl.delay,
 		Lossy:       fl.lossy,
 		CGA:         fl.cga,
+		Amiga:       fl.amiga,
 		Palette:     pal,
 	}, nil
 }
@@ -417,7 +428,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Flags:")
 	fmt.Fprintln(w, "  -o, -output <file>   Destination WebP filename (default \"<input>.webp\")")
-	fmt.Fprintln(w, "  -p, -palette <name>  Color palette: vga, mono, amber, green (default \"vga\")")
+	fmt.Fprintln(w, "  -p, -palette <name>  Color palette: vga, amiga, mono, amber, green (default \"vga\")")
 	fmt.Fprintln(w, "  -n, -no-overwrite    No overwriting existing outputs, instead abort")
 	fmt.Fprintln(w, "  -q, -quiet           Silence output except for errors")
 	fmt.Fprintln(w, "  -c, -check           Only detect if file is an ANSImation without converting")
@@ -430,6 +441,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  -max <duration>      Maximum animation duration cap (default none)")
 	fmt.Fprintln(w, "  -lossy               Use lossy compression (usually not wanted)")
 	fmt.Fprintln(w, "  -cga                 Use 8x8 IBM CGA font instead of 8x16 VGA font")
+	fmt.Fprintln(w, "  -amiga               Use Amiga Topaz 8x8 font (cannot be combined with -cga)")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Examples:")
 	fmt.Fprintln(w, "  ansimate animation.ans")

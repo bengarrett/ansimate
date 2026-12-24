@@ -114,6 +114,23 @@ func TestCLIFlagsAndErrors(t *testing.T) {
 	be.Err(t, err, nil)
 	be.True(t, stCGA.Size() > 0)
 
+	// Valid Amiga flag and palette
+	amigaOut := filepath.Join(tmpDir, "amiga.webp")
+	var amigaBuf bytes.Buffer
+	err = run(&amigaBuf, "-amiga", "-palette", "amiga", ansFile, amigaOut)
+	be.Err(t, err, nil)
+	stAmiga, err := os.Stat(amigaOut)
+	be.Err(t, err, nil)
+	be.True(t, stAmiga.Size() > 0)
+
+	// Conflicting -cga and -amiga flags return errFontConflict
+	conflictOut := filepath.Join(tmpDir, "conflict.webp")
+	var conflictBuf bytes.Buffer
+	err = run(&conflictBuf, "-cga", "-amiga", ansFile, conflictOut)
+	be.True(t, errors.Is(err, errFontConflict))
+	_, conflictStatErr := os.Stat(conflictOut)
+	be.True(t, os.IsNotExist(conflictStatErr))
+
 	// Invalid palette returns errUnknownPalette and does not create output file
 	badOut := filepath.Join(tmpDir, "bad.webp")
 	var badBuf bytes.Buffer
