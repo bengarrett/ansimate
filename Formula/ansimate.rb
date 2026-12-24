@@ -1,9 +1,9 @@
 class Ansimate < Formula
   desc "Take ANSI streams and transform them into compact WebP animations"
   homepage "https://github.com/bengarrett/ansimate"
-  url "https://github.com/bengarrett/ansimate/archive/refs/tags/v1.2.1.tar.gz"
-  sha256 "57e9cae1ef00786fec8a1db1c1adfa593517dade592e34939ebb257c03a12e3a"
-  version "1.2.1"
+  url "https://github.com/bengarrett/ansimate/archive/refs/tags/v1.3.0.tar.gz"
+  sha256 "ce60641cd25b7d3e40e49fae75db89bb9648dd51a2fd85423754276ad1c558d8"
+  version "1.3.0"
   license "MIT"
 
   livecheck do
