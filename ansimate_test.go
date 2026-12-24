@@ -89,6 +89,7 @@ func TestAnimateBlink(t *testing.T) {
 	for i := 1; i < len(anim.Frames); i++ {
 		if !imagesEqual(anim.Frames[0].Image, anim.Frames[i].Image) {
 			seenDifferent = true
+
 			break
 		}
 	}
@@ -357,6 +358,7 @@ func TestAnimateWithBlinkPlaybackAndEndDelay(t *testing.T) {
 	for i := 1; i < len(anim.Frames); i++ {
 		if !imagesEqual(anim.Frames[0].Image, anim.Frames[i].Image) {
 			seenDifferent = true
+
 			break
 		}
 	}

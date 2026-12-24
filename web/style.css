@@ -402,3 +402,37 @@ input[type='number']:focus {
 .hidden {
   display: none !important;
 }
+
+.mode-group {
+  margin-bottom: 0.75rem;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.control-group:has(:disabled) {
+  opacity: 0.45;
+}
+
+.control-group :disabled {
+  cursor: not-allowed;
+}
+
+a:not(.btn) {
+  color: var(--accent);
+}
+
+a:not(.btn):hover {
+  color: var(--accent-hover);
+}

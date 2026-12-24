@@ -118,6 +118,14 @@
     statusMessage.textContent = "";
   }
 
+  function syncModeControls() {
+    const mode = document.querySelector('input[name="mode"]:checked')?.value || "vga";
+    const isStatic = mode === "topaz";
+    document.getElementById("baudRate").disabled = isStatic;
+    document.getElementById("fps").disabled = isStatic;
+    document.getElementById("delay").disabled = isStatic;
+  }
+
   // Handle file selection
   function handleFile(file) {
     clearStatus();
@@ -125,6 +133,12 @@
     const reader = new FileReader();
     reader.onload = (e) => {
       currentFileBytes = new Uint8Array(e.target.result);
+      if (currentFileBytes.includes(0x9b)) {
+        const topazRadio = document.querySelector('input[name="mode"][value="topaz"]');
+        if (topazRadio) topazRadio.checked = true;
+        document.getElementById("palette").value = "amiga";
+      }
+      syncModeControls();
       selectedFileInfo.textContent = `Selected: ${file.name} (${formatBytes(currentFileBytes.length)})`;
       selectedFileInfo.classList.remove("hidden");
       if (wasmReady) {
@@ -157,18 +171,18 @@
   let loadingSample = false;
 
   async function loadSample(scrollToTop = true) {
-    if (!sampleLink || loadingSample) return;
+    if (loadingSample) return;
     loadingSample = true;
 
     try {
-      const fetchUrl = sampleLink.dataset.fetchUrl || sampleLink.href;
+      const fetchUrl = sampleLink?.dataset.fetchUrl || sampleLink?.href || "defacto2.ans";
       const response = await fetch(fetchUrl);
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
 
       const blob = await response.blob();
-      const fileName = sampleLink.textContent.trim() || "defacto2.ans";
+      const fileName = sampleLink?.textContent.trim() || "defacto2.ans";
       const file = new File([blob], fileName, {
         type: blob.type || "application/octet-stream",
       });
@@ -184,7 +198,7 @@
       }
       handleFile(file);
     } catch {
-      if (scrollToTop) {
+      if (scrollToTop && sampleLink) {
         window.location.assign(sampleLink.href);
       }
     } finally {
@@ -212,12 +226,14 @@
       setTimeout(resolve, 30);
     });
 
+    const mode = document.querySelector('input[name="mode"]:checked')?.value || "vga";
     const options = {
       palette: document.getElementById("palette").value,
       baudRate: parseInt(document.getElementById("baudRate").value, 10),
       fps: parseInt(document.getElementById("fps").value, 10),
       delay: parseFloat(document.getElementById("delay").value) * 1000,
-      cga: document.getElementById("cga").checked,
+      cga: mode === "cga",
+      amiga: mode === "topaz",
     };
 
     const startTime = performance.now();
@@ -226,7 +242,9 @@
       let webpBytes;
       let frameBytes = null;
 
-      if (typeof globalThis.ansimate.convertWithFrame === "function") {
+      if (options.amiga && typeof globalThis.ansimate.frame === "function") {
+        webpBytes = await globalThis.ansimate.frame(currentFileBytes, options);
+      } else if (typeof globalThis.ansimate.convertWithFrame === "function") {
         const result = await globalThis.ansimate.convertWithFrame(currentFileBytes, options);
         webpBytes = result.webp;
         frameBytes = result.frame;
@@ -262,6 +280,9 @@
       metaTime.textContent = `${elapsed}s`;
       downloadBtn.href = activeBlobUrl;
       downloadBtn.download = `${currentFileName}.webp`;
+      downloadBtn.textContent = options.amiga
+        ? "Download the image"
+        : "Download the animation";
 
       if (frameBytes) {
         const frameBlob = new Blob([frameBytes], { type: "image/webp" });
@@ -285,6 +306,7 @@
   ansimateForm.addEventListener("submit", (e) => e.preventDefault());
 
   ansimateForm.addEventListener("change", () => {
+    syncModeControls();
     if (currentFileBytes && wasmReady) {
       triggerConvert();
     }
@@ -314,10 +336,13 @@
     resultMeta.classList.add("hidden");
     metaPlaytime.textContent = "-";
     downloadBtn.removeAttribute("href");
+    downloadBtn.textContent = "Download the animation";
     downloadFrameBtn.classList.add("hidden");
     downloadFrameBtn.removeAttribute("href");
+    setTimeout(syncModeControls, 0);
   });
 
   // Start initialization
+  syncModeControls();
   initWasm();
 })();

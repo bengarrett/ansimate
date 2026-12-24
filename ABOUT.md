@@ -30,3 +30,14 @@ ANSImate was mostly prompted and then manually cleaned up and refactored by myse
   - Referenced for exact SAUCE record byte offsets, data type definitions (`DataType 1`), and file type values (`FileType 2`).
 - [**`github.com/bengarrett/ansibump`**](https://github.com/bengarrett/ansibump):
   - Referenced for ANSI parsing conventions.
+
+## Amiga ANSI and Topaz ANSI
+
+- [**Amiga ROM Kernel Reference Manual — Console Device**](https://wiki.amigaos.net/wiki/Console_Device):
+  - Used for how the Amiga console handles text offsets, screen margins, page height, line width, cursor visibility, and escape sequences.
+- [**`libansilove`**](https://github.com/ansilove/libansilove):
+  - Provided the Amiga Topaz 1200+ bitmap font table used to build `font_topaz_8x8.bin`.
+- **TopazPlus A1200 remake** by dMG/t!s^dS!:
+  - The classic Amiga Topaz font remake that `topaz_1200_plus` is based on.
+- **`golang.org/x/text/encoding/charmap`**:
+  - Used to map Amiga Latin-1 characters to matching PC characters when needed.

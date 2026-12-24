@@ -10,27 +10,30 @@ const (
 	asciiEOF   = 0x1a
 	asciiESC   = 0x1b
 	asciiSpace = 0x20
+	asciiCSI   = 0x9b
 
 	defaultFG    = 7
 	defaultBG    = 0
 	brightOffset = 8
 	tabStop      = 8
 
-	sgrReset     = 0
-	sgrBold      = 1
-	sgrBlink     = 5
-	sgrBoldOff   = 22
-	sgrBlinkOff  = 25
-	sgrFGStart   = 30
-	sgrFGEnd     = 37
-	sgrFGDefault = 39
-	sgrBGStart   = 40
-	sgrBGEnd     = 47
-	sgrBGDefault = 49
-	sgrHiFGStart = 90
-	sgrHiFGEnd   = 97
-	sgrHiBGStart = 100
-	sgrHiBGEnd   = 107
+	sgrReset      = 0
+	sgrBold       = 1
+	sgrBlink      = 5
+	sgrReverse    = 7
+	sgrBoldOff    = 22
+	sgrBlinkOff   = 25
+	sgrReverseOff = 27
+	sgrFGStart    = 30
+	sgrFGEnd      = 37
+	sgrFGDefault  = 39
+	sgrBGStart    = 40
+	sgrBGEnd      = 47
+	sgrBGDefault  = 49
+	sgrHiFGStart  = 90
+	sgrHiFGEnd    = 97
+	sgrHiBGStart  = 100
+	sgrHiBGEnd    = 107
 
 	eraseToEnd   = 0
 	eraseToStart = 1
@@ -62,7 +65,9 @@ type terminal struct {
 	pendingClear bool
 	bold         bool
 	blink        bool
+	reverse      bool
 	lineWrap     bool
+	amiga        bool
 	dirty        bool
 	state        parserState
 	curParam     int
@@ -177,6 +182,8 @@ func (t *terminal) processNormal(b byte) {
 		// ignore
 	case asciiESC:
 		t.state = stateEscape
+	case asciiCSI:
+		t.handleCSIByte(b)
 	case asciiFF:
 		t.formFeed()
 	case asciiCR:
@@ -184,13 +191,33 @@ func (t *terminal) processNormal(b byte) {
 	case asciiLF:
 		t.lineFeed()
 	case asciiBS:
-		if t.x > 0 {
-			t.x--
-		}
+		t.backspace()
 	case asciiTAB:
 		t.tab()
 	default:
 		t.writeChar(b)
+	}
+}
+
+func (t *terminal) handleCSIByte(b byte) {
+	if t.amiga {
+		t.beginCSI()
+
+		return
+	}
+	t.writeChar(b)
+}
+
+func (t *terminal) beginCSI() {
+	t.state = stateCSI
+	t.params = t.params[:0]
+	t.curParam = 0
+	t.hasParam = false
+}
+
+func (t *terminal) backspace() {
+	if t.x > 0 {
+		t.x--
 	}
 }
 
@@ -203,10 +230,7 @@ func (t *terminal) formFeed() {
 
 func (t *terminal) processEscape(b byte) {
 	if b == '[' {
-		t.state = stateCSI
-		t.params = t.params[:0]
-		t.curParam = 0
-		t.hasParam = false
+		t.beginCSI()
 
 		return
 	}
@@ -267,10 +291,38 @@ func (t *terminal) dispatchCSI(cmd byte) {
 		t.savedX = t.x
 		t.savedY = t.y
 	case 'u':
-		t.x = max(0, min(t.cols-1, t.savedX))
-		t.y = max(0, min(t.rows-1, t.savedY))
+		t.restoreCursor()
 	case 'm':
 		t.sgr()
+	default:
+		t.dispatchAmigaCSI(cmd)
+	}
+}
+
+func (t *terminal) restoreCursor() {
+	if t.amiga && len(t.params) > 0 {
+		// Amiga set line length; ignore on fixed grid.
+		return
+	}
+	t.x = max(0, min(t.cols-1, t.savedX))
+	t.y = max(0, min(t.rows-1, t.savedY))
+}
+
+func (t *terminal) dispatchAmigaCSI(cmd byte) {
+	if !t.amiga {
+		return
+	}
+	switch cmd {
+	case 'x':
+		if len(t.params) > 0 {
+			t.x = max(0, min(t.cols-1, t.params[0]/tabStop))
+		}
+	case 'y':
+		if len(t.params) > 0 {
+			t.y = max(0, min(t.rows-1, t.params[0]/tabStop))
+		}
+	case 't', 'p':
+		// Amiga console.device page height / cursor visibility.
 	}
 }
 
@@ -390,6 +442,7 @@ func (t *terminal) sgr() {
 func (t *terminal) resetAttrs() {
 	t.bold = false
 	t.blink = false
+	t.reverse = false
 	t.curFG = defaultFG
 	t.curBG = defaultBG
 }
@@ -413,6 +466,10 @@ func (t *terminal) applySGRStyle(param int) bool {
 		t.blink = true
 	case sgrBlinkOff:
 		t.blink = false
+	case sgrReverse:
+		t.reverse = true
+	case sgrReverseOff:
+		t.reverse = false
 	default:
 		return false
 	}
@@ -467,10 +524,18 @@ func (t *terminal) writeChar(b byte) {
 		t.pendingClear = false
 	}
 
+	if t.amiga && b >= bitHigh {
+		b = mapAmigaByte(b)
+	}
+	fg := t.effectiveFG()
+	bg := t.curBG
+	if t.reverse {
+		fg, bg = bg, fg
+	}
 	c := cell{
 		Char:  b,
-		FG:    t.effectiveFG(),
-		BG:    t.curBG,
+		FG:    fg,
+		BG:    bg,
 		Blink: t.blink,
 	}
 

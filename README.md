@@ -2,12 +2,13 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/bengarrett/ansimate.svg)](https://pkg.go.dev/github.com/bengarrett/ansimate)
 
-ANSImate converts continuous ANSI streams (ANSImations) found in the PC BBS and MS-DOS era into lightweight, lossless animated WebP images. [Check out the live web demo](https://bengarrett.github.io/ansimate/).
+ANSImate converts continuous ANSI streams (ANSImations) found in the PC DOS, and Amiga BBS era into lightweight, lossless animated WebP images. [Check out the live web demo](https://bengarrett.github.io/ansimate/).
 
 #### Features
 
 - Pure Go with no external binary dependencies.
 - DOS VGA/CGA rendering using authentic IBM PC BIOS ROM fonts.
+- Amiga ANSI and Topaz ANSI still images using an authentic Topaz 1200+ font.
 - Emulates BBS streaming transmission rates and frame ticks.
 - Lossless animated WebP output.
 - Heuristic and SAUCE detection to distinguish dynamic animations from regular ANSI artworks.
@@ -133,8 +134,9 @@ cfg := &ansimate.Config{
   Rows:        25,                     // Standard MS-DOS number of lines on the screen
   Lossy:       true,                   // Use lossy image compression, not recommended
   CGA:         false,                  // Do not use the CGA 8x8 font
+  Amiga:       false,                  // Do not use Amiga console mode
   Palette:     ansimate.PaletteMono,   // Use monochrome output,
-                                       // or swap to PaletteAmber, PaletteGreen, PaletteVGA
+                                       // or swap to PaletteAmber, PaletteGreen, PaletteVGA, PaletteAmiga
 }
 
 err := ansimate.Animate(output, input, cfg)
@@ -165,13 +167,13 @@ CHAOS2.png   1176224
 
 #### Limitations
 
-To keep this package small and concise, there is only one character set,
-the original IBM CP-437. And only two font choices.
+To keep this package small and concise, there are two character sets:
+IBM CP-437 for DOS and ISO-8859-1 for Amiga. And three font choices.
 
 #### Similar Projects
 
 - [AnsiLove/C](https://www.ansilove.org/) is the classic, long standing tool for converting ANSI to PNG images.
-- [AnsiLove.js](https://ansilove.github.io/ansilove.js/) is a JS port by the same team and with ANSImation support! But requires some programming to use. You can try it out at [ansitube](https://ansilove.github.io/ansilove.js/ansitube/). Both tools also have far more options for customizations with fonts, Code Pages, and languages.
+- [AnsiLove.js](https://ansilove.github.io/ansilove.js/) is a JS port by the same team and with ANSImation support! But requires some programming to use. You can try it out at [ansitube](https://ansilove.github.io/ansilove.js/ansitube/). Both tools also have far more customization options with fonts, Code Pages, and languages.
 
 #### Art
 

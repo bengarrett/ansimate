@@ -9,8 +9,15 @@ import (
 
 const (
 	c00 = 0x00
+	c44 = 0x44
 	c55 = 0x55
+	c88 = 0x88
+	c99 = 0x99
 	caa = 0xaa
+	cbb = 0xbb
+	ccc = 0xcc
+	cdd = 0xdd
+	cee = 0xee
 	cff = 0xff
 
 	// IBM VGA BIOS NTSC grayscale luminance summing levels (30% R + 59% G + 11% B).
@@ -61,6 +68,9 @@ var (
 
 	// PaletteGreen contains the 16-level IBM 5151 P39 green phosphor CRT monochrome palette.
 	PaletteGreen = palettegreen
+
+	// PaletteAmiga contains the Amiga 16-color ANSI palette.
+	PaletteAmiga = paletteamiga
 )
 
 var palettevga = [16]color.NRGBA{
@@ -137,4 +147,23 @@ var palettegreen = [16]color.NRGBA{
 	{R: c00, G: m13, B: c00, A: cff}, // 13: Bright Magenta
 	{R: c00, G: m14, B: c00, A: cff}, // 14: Bright Cyan
 	{R: c00, G: m15, B: c00, A: cff}, // 15: White
+}
+
+var paletteamiga = [16]color.NRGBA{
+	{R: c00, G: c00, B: c00, A: cff}, // 0: Black
+	{R: ccc, G: c00, B: c00, A: cff}, // 1: Red
+	{R: c00, G: caa, B: c00, A: cff}, // 2: Green
+	{R: cee, G: c99, B: c00, A: cff}, // 3: Orange
+	{R: c00, G: c44, B: cdd, A: cff}, // 4: Blue
+	{R: ccc, G: c00, B: ccc, A: cff}, // 5: Magenta
+	{R: c00, G: cbb, B: cbb, A: cff}, // 6: Cyan
+	{R: cbb, G: cbb, B: cbb, A: cff}, // 7: Light Gray
+	{R: c55, G: c55, B: c55, A: cff}, // 8: Dark Gray
+	{R: cff, G: c44, B: c44, A: cff}, // 9: Bright Red
+	{R: c44, G: cff, B: c44, A: cff}, // 10: Bright Green
+	{R: cff, G: cee, B: c44, A: cff}, // 11: Yellow
+	{R: c44, G: c88, B: cff, A: cff}, // 12: Bright Blue
+	{R: cff, G: c44, B: cff, A: cff}, // 13: Bright Magenta
+	{R: c44, G: cff, B: cff, A: cff}, // 14: Bright Cyan
+	{R: cff, G: cff, B: cff, A: cff}, // 15: White
 }

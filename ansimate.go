@@ -49,6 +49,7 @@ type Config struct {
 	Rows        int             // Rows is the terminal height in character cells (default 25, max 100).
 	Lossy       bool            // Lossy enables lossy WebP compression (default false).
 	CGA         bool            // CGA uses the 8x8 IBM CGA font (scanline-doubled to 4:3 aspect ratio).
+	Amiga       bool            // Amiga renders Amiga and Topaz ANSI still images using the Topaz 8x8 font.
 	Palette     [16]color.NRGBA // Palette is optional (default PaletteVGA).
 }
 
@@ -85,6 +86,9 @@ func (c *Config) sanitize() {
 	// Check if palette is uninitialized (alpha channel is 0)
 	if c.Palette[15].A == 0 {
 		c.Palette = PaletteVGA
+		if c.Amiga {
+			c.Palette = PaletteAmiga
+		}
 	}
 }
 
@@ -157,7 +161,11 @@ func Frame(r io.Reader, cfg *Config) (image.Image, error) {
 	}
 
 	c := sanitizeConfig(cfg)
+	if c.Amiga {
+		return renderAmigaFrame(body, c.Palette), nil
+	}
 	term := newTerminal(c.Columns, c.Rows)
+	term.amiga = c.Amiga
 	_, _ = term.Write(body)
 
 	return drawScreenFont(term.Grid(), c.Palette, true, c.CGA), nil
@@ -193,6 +201,7 @@ func (c *Config) animate(w io.Writer) *animator {
 	tick := time.Second / time.Duration(c.FPS)
 
 	term := newTerminal(c.Columns, c.Rows)
+	term.amiga = c.Amiga
 	term.ResetDirty()
 
 	return &animator{
@@ -263,7 +272,8 @@ func (a *animator) step(chunk []byte, bytesRead int) (time.Duration, error) {
 
 	if a.pendingImg != nil {
 		if blinkFlipped && a.term.HasBlink() {
-			if errFlush := a.flushPending(); errFlush != nil {
+			errFlush := a.flushPending()
+			if errFlush != nil {
 				return 0, errFlush
 			}
 			a.pendingImg = drawScreenFont(a.term.Grid(), a.cfg.Palette, a.blinkVisible, a.cfg.CGA)
@@ -324,20 +334,13 @@ func (a *animator) finalize() (image.Image, error) {
 		return nil, ErrEmpty
 	}
 
-	if a.pendingImg != nil {
-		if a.cfg.EndDelay > 0 && a.term.HasBlink() {
-			if err := a.finalizeWithBlink(); err != nil {
-				return nil, err
-			}
-		} else {
-			a.pendingDur += a.cfg.EndDelay
-			if err := a.flushPending(); err != nil {
-				return nil, err
-			}
-		}
+	err := a.flushFinal()
+	if err != nil {
+		return nil, err
 	}
 
-	if err := a.encoder.Close(); err != nil {
+	err = a.encoder.Close()
+	if err != nil {
 		return nil, fmt.Errorf("close encoder: %w", err)
 	}
 
@@ -348,6 +351,20 @@ func (a *animator) finalize() (image.Image, error) {
 	return a.lastImg, nil
 }
 
+func (a *animator) flushFinal() error {
+	if a.pendingImg == nil {
+		return nil
+	}
+
+	if a.cfg.EndDelay > 0 && a.term.HasBlink() {
+		return a.finalizeWithBlink()
+	}
+
+	a.pendingDur += a.cfg.EndDelay
+
+	return a.flushPending()
+}
+
 func (a *animator) finalizeWithBlink() error {
 	remaining := a.cfg.EndDelay
 	phaseLeft := BlinkDelay - a.blinkElapsed
@@ -355,7 +372,8 @@ func (a *animator) finalizeWithBlink() error {
 
 	a.pendingDur += chunk
 	remaining -= chunk
-	if err := a.flushPending(); err != nil {
+	err := a.flushPending()
+	if err != nil {
 		return err
 	}
 
@@ -365,7 +383,8 @@ func (a *animator) finalizeWithBlink() error {
 		a.pendingImg = drawScreenFont(a.term.Grid(), a.cfg.Palette, a.blinkVisible, a.cfg.CGA)
 		a.pendingDur = chunk
 		remaining -= chunk
-		if err := a.flushPending(); err != nil {
+		err = a.flushPending()
+		if err != nil {
 			return err
 		}
 	}

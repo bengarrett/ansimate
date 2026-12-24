@@ -16,15 +16,13 @@
           <h1>ANSImate</h1>
         </div>
         <p class="subtitle">
-          Preview and convert BBS era, ANSI animations (ANSImations) into
-          animated WebP images. But, you can also convert regular ANSI art to
-          display like on an old PC or MS-DOS terminal. And the animation
-          rendering is done locally on your machine.
+          Preview and convert PC BBS ANSI animations and Amiga Topaz ANSI art
+          into WebP images. All rendering is done locally on your machine.
           <a
             href="https://github.com/bengarrett/ansimate"
             target="_blank"
             rel="noopener"
-            >ANSImate is also avaliable as a terminal tool and a Go package.</a
+            >ANSImate is also available as a terminal tool and a Go package.</a
           >
         </p>
         <code id="wasmStatus">Loading WASM...</code>
@@ -57,8 +55,24 @@
               </div>
               <div id="selectedFileInfo" class="file-info hidden"></div>
             </div>
-            <br />
             <h2>Configure</h2>
+            <div class="control-group mode-group">
+              <label>Mode</label>
+              <div class="radio-group">
+                <label>
+                  <input type="radio" name="mode" value="vga" checked />
+                  <span>VGA ANSI</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="cga" />
+                  <span>CGA ANSI</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="topaz" />
+                  <span>Topaz ANSI</span>
+                </label>
+              </div>
+            </div>
             <p class="section-note">
               <em>
                 Lower baud rates and higher FPS use more frames, taking longer
@@ -70,6 +84,7 @@
                 <label for="palette">Palette</label>
                 <select id="palette">
                   <option value="vga" selected>VGA (default)</option>
+                  <option value="amiga">Amiga</option>
                   <option value="mono">Monochrome</option>
                   <option value="amber">Amber</option>
                   <option value="green">Green</option>
@@ -113,13 +128,6 @@
                   max="10"
                 />
               </div>
-
-              <div class="control-group checkbox-group">
-                <label>
-                  <input type="checkbox" id="cga" />
-                  <span>Use a chunkier 8x8 CGA font</span>
-                </label>
-              </div>
             </div>
 
             <div class="form-actions">
@@ -136,16 +144,14 @@
           <div id="previewContainer" class="preview-container empty">
             <div id="previewLoading" class="preview-loading hidden">
               <div class="spinner"></div>
-              <p>Rendering animation&hellip;</p>
+              <p>Rendering&hellip;</p>
               <small
                 >(Larger files and using low baud rates take much longer to
                 process)</small
               >
             </div>
             <div class="preview-placeholder">
-              <p>
-                Upload an ANSI file above to generate an animated WebP preview.
-              </p>
+              <p>Upload an ANSI file above to generate a WebP preview.</p>
             </div>
             <img
               id="previewImage"
@@ -173,14 +179,14 @@
                 class="btn btn-success"
                 download="ansimation.webp"
               >
-                Download the .webp animation
+                Download the animation
               </a>
               <a
                 id="downloadFrameBtn"
                 class="btn btn-secondary hidden"
                 download="ansimation-frame.webp"
               >
-                Download a .webp still image
+                Download a still image
               </a>
             </div>
           </div>
@@ -189,12 +195,7 @@
 
       <footer>
         <p class="subtitle">
-          Use
-          <a id="sampleLink" href="defacto2.ans" data-fetch-url="defacto2.ans"
-            >defacto2.ans</a
-          >
-          for a quick and dirty animation to toy with.<br />But if you're
-          looking for some real ANSImation art, try
+          If you're looking for some real ANSImation art, try
           <a href="https://defacto2.net/files/animation">Defacto2</a>, and
           <a href="https://16colo.rs/tags/content/ansimation">16colo.rs</a>.
         </p>
@@ -202,7 +203,9 @@
         <p class="subtitle">
           Also, check out
           <a href="https://bengarrett.github.io/ansibump/">ANSIbump</a>, the
-          complementary tool for handling non-animated ANSI art as HTML!
+          complementary tool for handling non-animated ANSI art as HTML. And
+          <a href="https://bengarrett.github.io/zipcmt/">zipcmt</a>, to extract
+          comments and banners from archives and disk images.
         </p>
       </footer>
     </div>

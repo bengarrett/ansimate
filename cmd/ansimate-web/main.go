@@ -18,7 +18,7 @@ import (
 
 var (
 	errNoInput = errors.New("input data is required")
-	errUnknown = errors.New("unknown palette (valid: vga, mono, amber, green)")
+	errUnknown = errors.New("unknown palette (valid: vga, amiga, mono, amber, green)")
 )
 
 //nolint:gochecknoglobals
@@ -255,6 +255,9 @@ func parseConfig(opts js.Value) (*ansimate.Config, error) {
 	if v := opts.Get("cga"); !v.IsUndefined() && !v.IsNull() {
 		cfg.CGA = v.Bool()
 	}
+	if v := opts.Get("amiga"); !v.IsUndefined() && !v.IsNull() {
+		cfg.Amiga = v.Bool()
+	}
 	if v := opts.Get("columns"); !v.IsUndefined() && !v.IsNull() {
 		cfg.Columns = v.Int()
 	}
@@ -266,6 +269,8 @@ func parseConfig(opts js.Value) (*ansimate.Config, error) {
 		switch palStr {
 		case "", "vga":
 			cfg.Palette = ansimate.PaletteVGA
+		case "amiga":
+			cfg.Palette = ansimate.PaletteAmiga
 		case "mono":
 			cfg.Palette = ansimate.PaletteMono
 		case "amber":

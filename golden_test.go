@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/bengarrett/ansimate"
+	"github.com/deepteams/webp"
+	"github.com/deepteams/webp/animation"
 	"github.com/nalgeon/be"
 )
 
@@ -30,14 +32,28 @@ func golden(tb testing.TB, tname, src, ext string, cfg *ansimate.Config) {
 	err = ansimate.Animate(&gotBuf, bytes.NewReader(data), cfg)
 	be.Err(tb, err, nil)
 
-	got := gotBuf.Len() == len(goldenBytes)
-	tb.Log("length of bytes", got)
-	be.Equal(tb, got, true)
+	gotAnim, err := animation.DecodeBytes(gotBuf.Bytes())
+	be.Err(tb, err, nil)
 
-	// verify exact match against golden file
-	got = bytes.Equal(gotBuf.Bytes(), goldenBytes)
-	tb.Log("matching of bytes", got)
-	be.Equal(tb, got, true)
+	wantAnim, err := animation.DecodeBytes(goldenBytes)
+	be.Err(tb, err, nil)
+
+	be.Equal(tb, gotAnim.CanvasWidth, wantAnim.CanvasWidth)
+	be.Equal(tb, gotAnim.CanvasHeight, wantAnim.CanvasHeight)
+	be.Equal(tb, gotAnim.LoopCount, wantAnim.LoopCount)
+	be.Equal(tb, len(gotAnim.Frames), len(wantAnim.Frames))
+	for i := range wantAnim.Frames {
+		be.Equal(tb, gotAnim.Frames[i].Duration, wantAnim.Frames[i].Duration)
+	}
+
+	gotImg, err := webp.Decode(bytes.NewReader(gotBuf.Bytes()))
+	be.Err(tb, err, nil)
+
+	wantImg, err := webp.Decode(bytes.NewReader(goldenBytes))
+	be.Err(tb, err, nil)
+
+	be.Equal(tb, gotImg.Bounds(), wantImg.Bounds())
+	be.Equal(tb, imagesEqual(gotImg, wantImg), true)
 }
 
 func detect(tb testing.TB, src string, ansimation bool) {

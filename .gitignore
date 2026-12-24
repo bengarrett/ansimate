@@ -13,6 +13,7 @@
 /web/wasm_exec.js
 node_modules/
 dist/
+.DS_Store
 
 # Test binary, built with `go test -c`
 *.test
