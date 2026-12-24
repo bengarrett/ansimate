@@ -69,7 +69,20 @@ func renderAmigaFrame(data []byte, pal [16]color.NRGBA) *image.NRGBA {
 		r.feed(b)
 	}
 
-	return img
+	return doubleHeight(img)
+}
+
+// doubleHeight doubles every scanline vertically to match Amiga high-res 1:2 pixel proportions.
+func doubleHeight(src *image.NRGBA) *image.NRGBA {
+	w := src.Bounds().Dx()
+	h := src.Bounds().Dy()
+	dst := image.NewNRGBA(image.Rect(0, 0, w, h*2))
+	for y := range h {
+		row := src.Pix[y*src.Stride : y*src.Stride+w*4]
+		copy(dst.Pix[(y*2)*dst.Stride:], row)
+		copy(dst.Pix[(y*2+1)*dst.Stride:], row)
+	}
+	return dst
 }
 
 func (r *amigaRenderer) clear() {

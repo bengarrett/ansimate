@@ -28,11 +28,11 @@ func TestRenderAmigaFrame(t *testing.T) {
 			t.Fatalf("Frame() error = %v", err)
 		}
 		fg := ansimate.PaletteVGA[defaultFG]
-		if got := img.At(0, 12); got != fg {
-			t.Fatalf("pixel (0,12) = %v, want %v", got, fg)
+		if got := img.At(0, 24); got != fg {
+			t.Fatalf("pixel (0,24) = %v, want %v", got, fg)
 		}
-		if got := img.At(0, 20); got != fg {
-			t.Fatalf("pixel (0,20) = %v, want %v", got, fg)
+		if got := img.At(0, 40); got != fg {
+			t.Fatalf("pixel (0,40) = %v, want %v", got, fg)
 		}
 	})
 
@@ -59,7 +59,7 @@ func TestRenderAmigaFrame(t *testing.T) {
 			t.Fatalf("Frame() error = %v", err)
 		}
 		fg := ansimate.PaletteVGA[defaultFG]
-		if got := img.At(2*glyphW, 1*glyphH); got != fg {
+		if got := img.At(2*glyphW, 2*glyphH); got != fg {
 			t.Fatalf("restored cursor pixel = %v, want %v", got, fg)
 		}
 	})
